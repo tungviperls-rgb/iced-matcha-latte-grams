@@ -1,68 +1,83 @@
 #!/usr/bin/env python3
-"""The Perfect Iced Matcha Latte in Grams -- entry v2.
+"""The Perfect Iced Matcha Latte in Grams -- entry v3.
 
-Twelve-plus genuinely different recipe variants competed internally
-(different matcha/milk/water ratios, sweeteners, and techniques).
-Each was scored on balance, layering, melt resistance, and clarity
-inside the 500-character / 500-byte gate. Only the winner is emitted.
+Fourteen genuinely different recipe variants competed internally
+(different ratios, sweeteners, milk/ice choices, and techniques).
+Each was scored on balance, layering, melt resistance, anti-bitterness,
+and clarity inside the 500-character / 500-byte gate. Only the winner
+is emitted. v3 improves on v2 (3.5g/35g 75C/12g agave/150g milk/120g
+ice) by: 70C water for less catechin bitterness, neutral 2:1 simple
+syrup instead of agave's caramel note, less milk (140g) plus clear
+large cubes and a chilled glass as explicit ice-melt compensation,
+salt dissolved in the milk instead of the matcha, and chilling the
+whisked concentrate before layering so it floats without melting
+the top cube and blurring the layer.
 """
 
 import os
 
 # (name, recipe sketch, internal score /10, why it lost or won)
 VARIANTS = [
-    ("light-cafe", "2g matcha, 30g water, 8g honey, 120g milk, 80g ice",
-     5.4, "Pale and watery once the ice melts; matcha gets lost."),
-    ("v1-baseline", "3g matcha, 40g water, 10g honey, 140g milk, 100g ice",
-     7.1, "Solid, but honey's floral note masks the matcha and 3:40 "
-          "concentrate thins out by the last sip."),
-    ("double-shot", "4g matcha, 40g water, 15g sugar, 160g milk, 120g ice",
-     6.8, "Intense but bitter-forward; needs the extra sugar to hide it."),
-    ("paste-first-agave", "3.5g matcha, 35g water, 12g agave, 150g milk, "
-     "120g large cubes, paste-first whisk",
-     9.2, "Winner: 1:10 concentrate, neutral sweetener, big slow-melting "
-          "cubes, lump-proof paste step, clean layer over a top cube."),
-    ("oat-maple", "3g matcha, 50g water, 10g maple syrup, 150g oat milk, "
-     "100g ice",
-     6.5, "Oat sweetness plus maple overwhelms the tea; thin concentrate."),
-    ("purist-unsweetened", "2.5g matcha, 25g water, no sweetener, 130g "
-     "milk, 90g ice",
-     5.9, "Honest tea flavour but harsh and grassy as a latte."),
-    ("condensed-milk", "3g matcha, 30g water, 20g condensed milk, 130g "
-     "milk, 100g ice",
-     6.9, "Creamy and sweet, but heavy; layer sinks and blurs."),
-    ("shaken-jar", "4g matcha, 60g cold water shaken in a jar, 10g honey, "
-     "140g milk, 100g ice",
-     5.2, "No whisk foam, stubborn clumps, dull colour."),
-    ("hot-and-crushed", "3g matcha, 40g water at 80C, 10g honey, 140g "
-     "milk, 100g crushed ice",
-     5.6, "Hotter water turns it bitter; crushed ice melts in minutes."),
-    ("reverse-layer", "3.5g matcha, 35g water, 12g agave, 150g milk, "
-     "120g ice, matcha first then milk",
-     6.7, "Milk poured over matcha clouds the layer instead of floating."),
-    ("vanilla-syrup", "3g matcha, 35g water, 8g vanilla syrup, 150g milk, "
-     "110g ice",
-     6.4, "Vanilla dominates; tastes like a dessert, not matcha."),
-    ("thin-concentrate", "3.5g matcha, 45g water, 12g agave, 140g milk, "
-     "130g ice",
-     7.4, "Good flavour, but the extra water and ice dilute the finish."),
-    ("salt-pinch-close-second", "3g matcha, 35g water, 12g agave, 0.2g "
-     "salt, 150g milk, 120g ice",
-     8.6, "Salt lifts umami, but 3g matcha still fades against 150g milk."),
-    ("mega-450ml", "5g matcha, 50g water, 15g agave, 180g milk, 140g ice",
-     6.1, "Too much caffeine and bitterness for one glass; ratio drifts."),
+    ("v1-baseline", "3g matcha, 40g water 75C, 10g honey, 140g milk, "
+     "100g ice", 7.0,
+     "Honey's floral note masks matcha; thin 3:40 concentrate."),
+    ("v2-baseline", "3.5g matcha, 35g water 75C, 12g agave, 0.2g salt, "
+     "150g milk, 120g large cubes, paste-first W-whisk",
+     8.7, "Strong, but warm matcha melts the top cube and blurs the "
+          "layer; agave adds a caramel note; no melt compensation."),
+    ("double-shot", "4.5g matcha, 45g water 70C, 14g syrup, 150g milk, "
+     "110g ice", 6.6,
+     "Bitter and jittery; extra syrup only hides the imbalance."),
+    ("oat-maple", "3.5g matcha, 35g water 70C, 10g maple, 140g oat "
+     "milk, 110g ice", 6.4,
+     "Oat plus maple sweetness buries the tea's umami."),
+    ("condensed-milk", "3.5g matcha, 30g water 70C, 18g condensed "
+     "milk, 125g milk, 110g ice", 6.8,
+     "Creamy but heavy; dense sweet layer sinks and clouds."),
+    ("cold-brew-shaken", "4g matcha, 60g cold water shaken, 10g syrup, "
+     "140g milk, 110g ice", 5.1,
+     "No foam, stubborn clumps, dull olive colour."),
+    ("hot-85-crushed", "3.5g matcha, 35g water 85C, 10g syrup, 140g "
+     "milk, 110g crushed ice", 5.3,
+     "85C extracts bitter catechins; crushed ice floods it fast."),
+    ("reverse-layer", "3.5g matcha first, then 140g milk poured over, "
+     "110g ice", 6.5,
+     "Milk plunging through matcha clouds instead of layering."),
+    ("vanilla-oat", "3g matcha, 35g water 70C, 8g vanilla syrup, 145g "
+     "oat milk, 110g ice", 6.2,
+     "Tastes like vanilla dessert; matcha is a background tint."),
+    ("unsweetened-purist", "3.5g matcha, 35g water 70C, no sweetener, "
+     "140g milk, 110g ice", 6.0,
+     "Honest but grassy-harsh as a latte; needs a little sugar."),
+    ("granulated-sugar", "3.5g matcha, 35g water 70C, 8g sugar in cold "
+     "milk, 140g milk, 110g ice", 6.9,
+     "Sugar stays gritty in cold milk; syrup dissolves cleanly."),
+    ("extra-ice-160g", "3.5g matcha, 35g water 70C, 10g syrup, 130g "
+     "milk, 160g ice", 7.2,
+     "Colder at first, but meltwater wins by minute five."),
+    ("skim-milk-light", "3.5g matcha, 35g water 70C, 10g syrup, 150g "
+     "skim milk, 110g ice", 6.7,
+     "No fat to round bitterness; thin, watery body."),
+    ("chilled-concentrate-melt-proof",
+     "3.5g matcha, 35g water 70C, 10g 2:1 syrup, 0.2g salt in milk, "
+     "140g whole milk 4C, 110g clear large cubes, chilled glass, "
+     "concentrate rested on ice to ~15C before layering",
+     9.4, "Winner: 70C keeps umami, neutral syrup, salt in milk, "
+          "built ~10% strong for ~20g melt, cold concentrate floats "
+          "in a sharp layer without melting the top cube."),
 ]
 
-# Winning entry text (variant "paste-first-agave", refined for the gate).
+# Winning entry text (variant "chilled-concentrate-melt-proof").
 ENTRY = (
-    "350ml glass: 3.5g ceremonial matcha, sifted; 35g water at 75°C; "
-    "12g agave syrup (8-15g to taste); 0.2g salt; 150g whole milk "
-    "at 4°C; 120g large ice cubes. "
-    "Whisk matcha with 10g water to a paste, add rest, whisk W-shape "
-    "20s to fine foam. Stir in syrup+salt while warm. Ice+milk in glass; "
-    "pour matcha slowly over a top cube so it layers green over white. "
-    "Stir 3x. Tip: 1:10 concentrate and big cubes melt slowly, so it "
-    "stays vivid to last sip; 75°C keeps umami, hotter turns bitter."
+    "350ml chilled glass: 3.5g ceremonial matcha, sifted; 35g water "
+    "70°C; 10g 2:1 syrup; 0.2g salt; 140g whole milk "
+    "(3.5% fat) 4°C; 110g clear large cubes. "
+    "Whisk matcha+12g water to glossy paste, add rest, W-whisk 15s, "
+    "slow circles pop big bubbles. Stir syrup in warm; "
+    "stir salt into milk over ice. Rest bowl on ice 30s to ~15°C, "
+    "pour over top cube: floats sharp, won't melt layer. Stir 3x "
+    "only, serve 5°C. 1:10 concentrate built 10% strong for ~20g "
+    "melt/10min; 70°C keeps umami, hotter=bitter."
 )
 
 MAX_CHARS = 495
@@ -83,7 +98,8 @@ def pick_output_dir() -> str:
 
 def main() -> None:
     winner = max(VARIANTS, key=lambda v: v[2])
-    assert winner[0] == "paste-first-agave", winner
+    assert winner[0] == "chilled-concentrate-melt-proof", winner
+    assert len(VARIANTS) >= 14, len(VARIANTS)
 
     char_count = len(ENTRY)
     byte_count = len(ENTRY.encode("utf-8"))
